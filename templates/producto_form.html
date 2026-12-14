@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Editar Producto' if modo == 'editar' else 'Nuevo Producto' }}{% endblock %}
+
+{% block content %}
+<div class="container pb-5">
+    <div class="mx-auto" style="max-width: 560px;">
+        <a href="/productos" class="d-inline-flex align-items-center gap-1.5 text-secondary text-decoration-none small fw-medium mb-3">
+            <i class="bi bi-arrow-left"></i>
+            <span>Volver a productos</span>
+        </a>
+
+        <div class="card-minimal p-4 p-md-5">
+            <div class="mb-4">
+                <h1 class="h4 fw-bold mb-1" style="letter-spacing: -0.02em;">
+                    {{ 'Editar producto' if modo == 'editar' else 'Registrar nuevo producto' }}
+                </h1>
+                <p class="text-secondary small mb-0">
+                    {{ 'Modifica los datos del artículo seleccionado.' if modo == 'editar' else 'Completa la información para añadirlo al catálogo.' }}
+                </p>
+            </div>
+
+            <form method="POST" autocomplete="off">
+                <div class="mb-3">
+                    <label for="clave" class="form-label small fw-semibold text-secondary">
+                        Clave del producto
+                        {% if modo == 'editar' %}
+                            <span class="badge bg-light text-secondary border ms-1 fw-normal">
+                                <i class="bi bi-lock-fill me-1"></i>Solo lectura
+                            </span>
+                        {% endif %}
+                    </label>
+                    <input type="text" class="form-control font-monospace" id="clave" name="clave" maxlength="6"
+                           autocomplete="off"
+                           value="{{ (producto.get('clave') or '')|trim if producto else '' }}"
+                           {% if modo == 'editar' %}readonly{% endif %} required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="descripcion" class="form-label small fw-semibold text-secondary">Descripción</label>
+                    <input type="text" class="form-control" id="descripcion" name="descripcion" maxlength="80"
+                           autocomplete="off"
+                           value="{{ producto.get('descripcion', '') if producto else '' }}" required>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-4">
+                        <label for="unidad" class="form-label small fw-semibold text-secondary">Unidad</label>
+                        <input type="text" class="form-control" id="unidad" name="unidad" maxlength="10"
+                               autocomplete="off"
+                               value="{{ (producto.get('unidad') or '')|trim if producto else '' }}" required>
+                    </div>
+                    <div class="col-sm-4">
+                        <label for="precio" class="form-label small fw-semibold text-secondary">Precio ($)</label>
+                        <input type="number" step="0.01" min="0.01" class="form-control" id="precio" name="precio"
+                               autocomplete="off"
+                               value="{{ ((producto.get('precio') or '')|string)|replace('$','')|replace(',','')|trim if producto else '' }}" required>
+                    </div>
+                    <div class="col-sm-4">
+                        <label for="existencia" class="form-label small fw-semibold text-secondary">Existencia</label>
+                        <input type="number" min="1" class="form-control" id="existencia" name="existencia"
+                               autocomplete="off"
+                               value="{{ producto.get('existencia', '') if producto else '' }}" required>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 pt-2">
+                    <a href="/productos" class="btn btn-soft">Cancelar</a>
+                    <button type="submit" class="btn btn-pro d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-check2-circle"></i>
+                        <span>{{ 'Guardar cambios' if modo == 'editar' else 'Registrar producto' }}</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
