@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Productos{% endblock %}
+
+{% block content %}
+<div class="container pb-5">
+    <!-- Encabezado -->
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1" style="letter-spacing: -0.02em;">Productos</h1>
+            <p class="text-secondary small mb-0">Gestiona el inventario, precios y existencias registradas</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a href="/productos/nuevo" class="btn btn-pro d-inline-flex align-items-center gap-2">
+                <i class="bi bi-plus-lg"></i>
+                <span>Nuevo producto</span>
+            </a>
+            <a href="/logout" class="btn btn-soft text-danger d-inline-flex align-items-center gap-2">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Cerrar sesión</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Tarjeta principal -->
+    <div class="card-minimal overflow-hidden">
+        <!-- Barra de búsqueda -->
+        <div class="p-3 p-md-4 border-bottom bg-white">
+            <form method="GET" action="/productos" autocomplete="off" class="row g-2 align-items-center">
+                <div class="col-12 col-sm-6 col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0 text-secondary" style="border-radius: 10px 0 0 10px; border-color: #e2e8f0;">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" name="buscar" autocomplete="off" class="form-control border-start-0 ps-1"
+                               placeholder="Buscar por clave..." value="{{ buscar or '' }}"
+                               style="border-radius: 0 10px 10px 0;">
+                    </div>
+                </div>
+                <div class="col-auto d-flex gap-2">
+                    <button type="submit" class="btn btn-soft">Buscar</button>
+                    {% if buscar %}
+                        <a href="/productos" class="btn btn-link text-secondary text-decoration-none small d-flex align-items-center">Limpiar</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        <!-- Tabla minimalista -->
+        <div class="table-responsive">
+            <table class="table table-modern mb-0">
+                <thead>
+                    <tr>
+                        <th>Clave</th>
+                        <th>Descripción</th>
+                        <th>Unidad</th>
+                        <th>Precio</th>
+                        <th>Existencia</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if productos %}
+                        {% for p in productos %}
+                        {% set clave_limpia = (p['clave'] or '')|trim %}
+                        <tr>
+                            <td>
+                                <span class="badge bg-light text-dark border fw-semibold font-monospace px-2.5 py-1.5">
+                                    {{ clave_limpia }}
+                                </span>
+                            </td>
+                            <td class="fw-medium text-dark">{{ p['descripcion'] }}</td>
+                            <td class="text-secondary">{{ (p['unidad'] or '')|trim }}</td>
+                            <td class="fw-semibold text-dark">{{ p['precio'] }}</td>
+                            <td>
+                                <span class="badge rounded-pill px-3 py-1.5 fw-semibold"
+                                      style="background-color: #eef2ff; color: #4f46e5;">
+                                    {{ p['existencia'] }}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1.5">
+                                    <a href="/productos/editar/{{ clave_limpia }}"
+                                       class="btn btn-soft btn-sm d-inline-flex align-items-center gap-1" title="Editar">
+                                        <i class="bi bi-pencil-square text-primary"></i>
+                                        <span>Editar</span>
+                                    </a>
+                                    <button type="button"
+                                            class="btn btn-soft btn-sm d-inline-flex align-items-center gap-1 text-danger"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalEliminar{{ clave_limpia }}"
+                                            title="Eliminar">
+                                        <i class="bi bi-trash3"></i>
+                                        <span>Eliminar</span>
+                                    </button>
+                                </div>
+
+                                <!-- Modal de confirmación -->
+                                <div class="modal fade text-start" id="modalEliminar{{ clave_limpia }}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+                                            <div class="modal-header border-0 pb-0">
+                                                <h5 class="modal-title fw-bold">Confirmar eliminación</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                                            </div>
+                                            <div class="modal-body text-secondary">
+                                                ¿Estás seguro de que deseas eliminar el producto <strong class="text-dark">{{ clave_limpia }} — {{ p['descripcion'] }}</strong>? Esta acción no se puede deshacer.
+                                            </div>
+                                            <div class="modal-footer border-0 pt-0">
+                                                <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Cancelar</button>
+                                                <form method="POST" action="/productos/eliminar/{{ clave_limpia }}" class="m-0">
+                                                    <button type="submit" class="btn btn-danger px-3" style="border-radius: 10px;">Sí, eliminar</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-secondary">
+                                <i class="bi bi-inbox fs-2 d-block mb-2 opacity-50"></i>
+                                No se encontraron productos registrados.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
